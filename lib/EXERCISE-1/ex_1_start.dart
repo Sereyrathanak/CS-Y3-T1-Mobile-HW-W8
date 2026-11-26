@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 List<String> colors = ["red", "blue", "green"];
+List<Widget> getColorLabels (){
+  return colors.map((c)=> Label(c)).toList(); 
+}
 
 void main() {
   runApp(
@@ -13,10 +16,14 @@ void main() {
             children: [
               Label("Method 1: Loop in Array", bold: true),
               // TODO
+              for (final c in colors) Label(c), 
+
               Label("Method 2: Map", bold: true),
               // TODO
+               ...colors.map((c)=> Label(c)), 
               Label("Method 23: Dedicated Function", bold: true),
               // TODO
+              ...getColorLabels(),
             ],
           ),
         ),
