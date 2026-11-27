@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'joke.dart';
 
 Color appColor = Colors.green[300] as Color;
 
@@ -9,30 +10,61 @@ void main() => runApp(MaterialApp(
           backgroundColor: appColor,
           title: const Text("Favorite Jokes"),
         ),
-        body: const Column(
-          children: [FavoriteCard(), FavoriteCard(), FavoriteCard()],
-        ),
+        body: const JokesScreen(), // CHANGED: was a Column with 3 fixed cards
       ),
     ));
 
-class FavoriteCard extends StatefulWidget {
-  const FavoriteCard({
-    super.key,
-  });
+
+class JokesScreen extends StatefulWidget {
+  const JokesScreen({super.key});
 
   @override
-  State<FavoriteCard> createState() => _FavoriteCardState();
+  State<JokesScreen> createState() => _JokesScreenState();
 }
 
-class _FavoriteCardState extends State<FavoriteCard> {
-  bool _isFavorite = false;
+class _JokesScreenState extends State<JokesScreen> {
 
-  void onFavoriteClick() {
+  int? _favoriteIndex;
+
+
+  void _onFavoriteClick(int index) {
     setState(() {
-      _isFavorite = !_isFavorite;
+      if (_favoriteIndex == index) {
+        _favoriteIndex = null; 
+      } else {
+        _favoriteIndex = index; 
+      }
     });
   }
- 
+
+  @override
+  Widget build(BuildContext context) {
+
+    return ListView.builder(
+      itemCount: jokes.length,
+      itemBuilder: (context, index) {
+        return FavoriteCard(
+          joke: jokes[index],                             
+          isFavorite: index == _favoriteIndex,            
+          onFavoriteClick: () => _onFavoriteClick(index), 
+        );
+      },
+    );
+  }
+}
+
+class FavoriteCard extends StatelessWidget {
+  const FavoriteCard({
+    super.key,
+    required this.joke,
+    required this.isFavorite,
+    required this.onFavoriteClick,
+  });
+
+  final Joke joke;
+  final bool isFavorite;
+  final VoidCallback onFavoriteClick;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -45,27 +77,28 @@ class _FavoriteCardState extends State<FavoriteCard> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-           Expanded(
+          Expanded(
             flex: 7,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'title',
+                  joke.title, 
                   style: TextStyle(
                       color: appColor, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 10.0),
-                const Text('description')
+                Text(joke.description),
               ],
             ),
           ),
           IconButton(
-              onPressed: onFavoriteClick,
-              icon: Icon(
-                _isFavorite ? Icons.favorite : Icons.favorite_border,
-                color: _isFavorite ? Colors.red : Colors.grey,
-              ))
+            onPressed: onFavoriteClick,
+            icon: Icon(
+              isFavorite ? Icons.favorite : Icons.favorite_border, // CHANGED: _isFavorite → isFavorite
+              color: isFavorite ? Colors.red : Colors.grey,
+            ),
+          ),
         ],
       ),
     );
